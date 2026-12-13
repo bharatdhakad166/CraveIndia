@@ -17,3 +17,8 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.nav{
+  @apply
+  text-lg px-3 transition duration-200 hover:text-[#ea580c] hover:border-b-2 hover:border-[#ea580c]
+}

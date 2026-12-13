@@ -1,3 +1,4 @@
+
 import { useParams, useNavigate } from "react-router-dom";
 import menuItems from "../data/menuData";
 import { useCart } from "../context/CartContext";
@@ -10,28 +11,38 @@ function ProductPage() {
   const product = menuItems.find((item) => item.id === Number(id));
 
   if (!product) {
-    return <h2 className="p-6">Product not found</h2>;
+    return (
+      <div className="min-h-screen flex items-center justify-center p-5">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-600">
+          Product not found
+        </h2>
+      </div>
+    );
   }
 
-  
   const recommended = menuItems
     .filter((item) => item.type === product.type && item.id !== product.id)
     .slice(0, 4);
 
+  const cartItem = cartItems.find((i) => i.id === product.id);
+  const qty = cartItem ? cartItem.qty : 0;
+
   return (
-    <div className="p-6 max-w-6xl mx-auto font-['Plus_Jakarta_Sans']">
-    
+    <div className="min-h-screen px-4 py-5 sm:px-6 sm:py-8 max-w-6xl mx-auto font-['Plus_Jakarta_Sans']">
+
+      {/* Back Button */}
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 text-[#ea580c] font-medium"
+        className="mb-5 sm:mb-6 text-[#ea580c] font-medium text-sm sm:text-base hover:text-orange-700 transition"
       >
         ← Back
       </button>
 
+      {/* Product Details */}
+      <div className="flex flex-col md:flex-row gap-5 sm:gap-8 lg:gap-10 items-start">
 
-      <div className="flex flex-col md:flex-row gap-10 items-start">
-      
-        <div className="w-[280px] h-[200px] shrink-0 rounded-xl overflow-hidden shadow border">
+        {/* Product Image */}
+        <div className="w-full md:w-[45%] lg:w-[420px] h-56 sm:h-72 md:h-80 shrink-0 rounded-xl sm:rounded-2xl overflow-hidden shadow border">
           <img
             src={product.image}
             alt={product.name}
@@ -39,82 +50,112 @@ function ProductPage() {
           />
         </div>
 
+        {/* Product Information */}
+        <div className="flex-1 w-full">
 
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
+            {product.name}
+          </h1>
 
-          <p className="text-yellow-500 mt-2">⭐ {product.rating}</p>
+          {/* Rating */}
+          <p className="text-yellow-500 text-sm sm:text-base mt-2">
+            ⭐ {product.rating}
+          </p>
 
-          <p className="text-2xl text-[#ea580c] font-semibold mt-3">
+          {/* Price */}
+          <p className="text-2xl sm:text-3xl text-[#ea580c] font-semibold mt-3">
             ₹{product.price}
           </p>
 
-          <p className="mt-4 text-gray-600 leading-relaxed">
+          {/* Description */}
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base text-gray-600 leading-relaxed">
             {product.description}
           </p>
 
-          <div className="mt-6 w-[140px]">
-            {(() => {
-              const cartItem = cartItems.find((i) => i.id === product.id);
-              const qty = cartItem ? cartItem.qty : 0;
+          {/* Add to Cart */}
+          <div className="mt-5 sm:mt-6 w-full sm:w-44">
 
-              return qty === 0 ? (
+            {qty === 0 ? (
+              <button
+                onClick={() => addToCart(product)}
+                className="w-full h-10 sm:h-11 rounded-lg text-[#ff5f2e] border-2 border-[#ff5f2e] transition-all hover:bg-[#ff5f2e] hover:text-white text-sm sm:text-base font-medium"
+              >
+                Add to Cart
+              </button>
+            ) : (
+              <div className="w-full h-10 sm:h-11 flex items-center justify-between px-3 border-2 border-[#ff5f2e] rounded-lg bg-orange-50">
+
                 <button
-                  onClick={() => addToCart(product)}
-                  className="w-full h-9 rounded-lg text-[#ff5f2e] border-2 border-[#ff5f2e] transition-all hover:bg-[#ff5f2e] hover:text-white"
+                  onClick={() => changeQty(product.id, -1)}
+                  className="text-xl font-bold w-8 flex justify-center"
                 >
-                  Add to Cart
+                  −
                 </button>
-              ) : (
-                <div className="w-full h-9 flex items-center justify-between px-3 border-2 border-[#ff5f2e] rounded-lg">
-                  <button
-                    onClick={() => changeQty(product.id, -1)}
-                    className="text-xl font-bold w-6 flex justify-center"
-                  >
-                    −
-                  </button>
 
-                  <span className="font-bold w-6 text-center">{qty}</span>
+                <span className="font-bold w-8 text-center">
+                  {qty}
+                </span>
 
-                  <button
-                    onClick={() => changeQty(product.id, 1)}
-                    className="text-xl font-bold w-6 flex justify-center"
-                  >
-                    +
-                  </button>
-                </div>
-              );
-            })()}
+                <button
+                  onClick={() => changeQty(product.id, 1)}
+                  className="text-xl font-bold w-8 flex justify-center"
+                >
+                  +
+                </button>
+
+              </div>
+            )}
+
           </div>
         </div>
       </div>
-      
-      
-      <div className="mt-12">
-        <h2 className="text-2xl font-semibold mb-6">Recommended Items</h2>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {recommended.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => navigate(`/product/${item.id}`)}
-              className="cursor-pointer bg-white rounded-lg shadow hover:shadow-md transition overflow-hidden"
-            >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="h-24 w-full object-cover"
-              />
+      {/* Recommended Items */}
+      {recommended.length > 0 && (
+        <div className="mt-10 sm:mt-14">
 
-              <div className="p-2">
-                <h4 className="text-sm font-medium">{item.name}</h4>
+          <h2 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">
+            Recommended Items
+          </h2>
 
-                <p className="text-[#ea580c] text-sm">₹{item.price}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+
+            {recommended.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => navigate(`/product/${item.id}`)}
+                className="min-w-0 cursor-pointer bg-white rounded-lg sm:rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+              >
+
+                {/* Recommended Image */}
+                <div className="overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="h-28 sm:h-36 md:h-40 w-full object-cover hover:scale-110 transition duration-300"
+                  />
+                </div>
+
+                {/* Recommended Information */}
+                <div className="p-2 sm:p-3">
+
+                  <h4 className="text-xs sm:text-sm font-medium line-clamp-1">
+                    {item.name}
+                  </h4>
+
+                  <p className="text-[#ea580c] text-sm sm:text-base font-semibold mt-1">
+                    ₹{item.price}
+                  </p>
+
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+
+          </div>
         </div>
-      </div>
+      )}
+
     </div>
   );
 }
